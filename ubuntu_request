@@ -1,0 +1,43 @@
+import os
+import requests
+from urllib.parse import urlparse
+import uuid
+
+def main():
+    # Prompt user for URL
+    url = input("Enter the image URL: ").strip()
+    
+    # Directory for fetched images
+    save_dir = "Fetched_Images"
+    os.makedirs(save_dir, exist_ok=True)  # Sharing + Practicality
+    
+    try:
+        # Fetch image
+        response = requests.get(url, timeout=10)
+        response.raise_for_status()  # Respect: check for HTTP errors
+        
+        # Extract filename from URL
+        parsed_url = urlparse(url)
+        filename = os.path.basename(parsed_url.path)
+        
+        # If no filename, generate one
+        if not filename or "." not in filename:
+            filename = f"image_{uuid.uuid4().hex}.jpg"
+        
+        # Save image path
+        save_path = os.path.join(save_dir, filename)
+        
+        # Save image in binary mode
+        with open(save_path, "wb") as file:
+            file.write(response.content)
+        
+        print(f"✅ Image saved successfully as {save_path}")
+    
+    except requests.exceptions.RequestException as e:
+        # Respect: handle errors gracefully
+        print(f"⚠️ Failed to fetch image: {e}")
+    except Exception as e:
+        print(f"⚠️ An unexpected error occurred: {e}")
+
+if __name__ == "__main__":
+    main()
